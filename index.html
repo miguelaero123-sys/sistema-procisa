@@ -3,179 +3,896 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Procisa - Sistema Integrado de Movimentação</title>
+    <title>Portal Procisa - Movimentação de Materiais</title>
     <style>
-        /* Configurações Gerais de Design */
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f0f2f5; color: #333; }
-        header { background-color: #004691; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
-        .logo { font-weight: bold; font-size: 24px; letter-spacing: 1px; }
-        .hidden { display: none !important; }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
         
-        /* Telas de Login e Cadastro */
-        .login-container { display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #004691; }
-        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; }
-        .login-card h2 { margin-bottom: 20px; color: #004691; }
-        .input-group { margin-bottom: 15px; text-align: left; }
-        .input-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
-        .input-group input, .input-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+        }
         
-        /* Botões Estilizados */
-        .btn { width: 100%; padding: 12px; background-color: #ff6b00; border: none; color: white; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 16px; margin-bottom: 10px; }
-        .btn:hover { background-color: #e05e00; }
-        .btn-secondary { background-color: #6c757d; }
-        .btn-secondary:hover { background-color: #5a6268; }
-
-        /* Janela Suspensa (Modal) para Cadastro */
-        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; }
-
-        /* Painel Interno Duplo (Dois Lados) */
-        .dashboard { display: flex; height: calc(100vh - 62px); }
-        .side { flex: 1; padding: 20px; overflow-y: auto; }
-        .left-side { border-right: 3px solid #004691; background-color: #ffffff; }
-        .right-side { background-color: #f8f9fa; }
-        h3 { margin-bottom: 15px; color: #004691; border-bottom: 2px solid #ff6b00; padding-bottom: 5px; }
-
-        /* Estrutura de Formulários e Tabelas de Materiais */
-        .form-header { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px solid #ddd; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #004691; color: white; }
-        input[type="number"], input[type="text"] { width: 100%; padding: 4px; border: 1px solid #ccc; border-radius: 3px; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
         
-        /* Cards Informativos de Planilhas Recebidas */
-        .planilha-card { background: white; border: 1px solid #ddd; border-left: 5px solid #ff6b00; padding: 15px; margin-bottom: 15px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
-        .planilha-card p { margin-bottom: 5px; font-size: 14px; }
-        .badge { background: #004691; color: white; padding: 2px 6px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+        /* Header */
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-name {
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .logout-btn:hover {
+            text-decoration: underline;
+        }
+        
+        /* Main Content */
+        main {
+            padding: 20px 0;
+        }
+        
+        .section-title {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 24px;
+        }
+        
+        /* Login and Register Sections */
+        .auth-section {
+            max-width: 400px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input[type="text"],
+        input[type="password"],
+        input[type="date"],
+        input[type="number"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .link-btn {
+            background: none;
+            border: none;
+            color: #3498db;
+            cursor: pointer;
+            text-decoration: underline;
+            margin-top: 10px;
+        }
+        
+        .link-btn:hover {
+            color: #2980b9;
+        }
+        
+        /* Form Section */
+        .form-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        /* Table Section */
+        .table-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* Success/Error Messages */
+        .message {
+            display: none;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .success-message {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .error-message {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            background-color: #ecf0f1;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Filter Section */
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-section {
+                flex-direction: column;
+            }
+        }
     </style>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
-
-    <!-- TELA 1: LOGIN E ACESSO -->
-    <div id="tela-login" class="login-container">
-        <div class="login-card">
-            <div class="logo" style="color: #004691; margin-bottom: 10px;">PROCISA</div>
-            <h2>Acesso do Colaborador</h2>
-            <form id="form-login" onsubmit="executarLogin(event)">
-                <div class="input-group">
-                    <label for="re">RE (Registro do Empregado)</label>
-                    <input type="text" id="re" required placeholder="Digite seu RE">
-                </div>
-                <div class="input-group">
-                    <label for="senha">Senha</label>
-                    <input type="password" id="senha" required placeholder="Digite sua senha">
-                </div>
-                <button type="submit" class="btn">Entrar no Sistema</button>
-                <button type="button" class="btn btn-secondary" onclick="abrirJanelaCadastro()">Cadastrar Novo Usuário</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- TELA 2: MODAL SUSPENSO PARA CADASTRO DE USUÁRIO -->
-    <div id="modal-cadastro" class="modal hidden">
-        <div class="login-card" style="max-width: 450px;">
-            <h2>Novo Colaborador</h2>
-            <form id="form-cadastro" onsubmit="gravarNovoUsuario(event)">
-                <div class="input-group">
-                    <label for="cad-nome">Nome Completo</label>
-                    <input type="text" id="cad-nome" required placeholder="Ex: Carlos Oliveira">
-                </div>
-                <div class="input-group">
-                    <label for="cad-re">RE (Identificação)</label>
-                    <input type="text" id="cad-re" required placeholder="Ex: 56789">
-                </div>
-                <div class="input-group">
-                    <label for="cad-senha">Senha de Acesso</label>
-                    <input type="password" id="cad-senha" required placeholder="Crie uma senha segura">
-                </div>
-                <div class="input-group">
-                    <label for="cad-cargo">Função / Setor</label>
-                    <select id="cad-cargo" required>
-                        <option value="Instalador">Instalador (Campo)</option>
-                        <option value="Administração">Administração / Logística</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn">Salvar Cadastro</button>
-                <button type="button" class="btn btn-secondary" onclick="fecharJanelaCadastro()">Cancelar</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- TELA 3: PAINEL INTERNO DUPLO DO SISTEMA -->
-    <div id="tela-sistema" class="hidden">
-        <header>
-            <div class="logo">PROCISA - Gestão de Materiais</div>
-            <div>
-                <span id="usuario-logado" style="margin-right: 15px; font-weight: bold;"></span>
-                <button onclick="executarLogout()" style="padding: 5px 10px; background: #ff6b00; border: none; color: white; cursor: pointer; border-radius: 3px;">Sair</button>
+    <header>
+        <div class="header-content">
+            <div class="logo">Procisa - Portal de Movimentação</div>
+            <div class="user-info">
+                <span class="user-name" id="userName">Usuário</span>
+                <button class="logout-btn" id="logoutBtn">Sair</button>
             </div>
-        </header>
-
-        <div class="dashboard">
-            <!-- LADO ESQUERDO: PREENCHIMENTO DO INSTALADOR -->
-            <div class="side left-side">
-                <h3>Formulário de Movimentação (Preenchimento)</h3>
-                <form id="form-planilha" onsubmit="processarEnvioPlanilha(event)">
-                    <div class="form-header">
-                        <div class="input-group"><label>Ordem de Serviço</label><input type="text" id="os" required></div>
-                        <div class="input-group"><label>Depósito</label><input type="text" id="deposito" required></div>
+        </div>
+    </header>
+    
+    <main class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="auth-section">
+            <h2>Login</h2>
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="loginRE">RE (Matrícula):</label>
+                    <input type="text" id="loginRE" name="loginRE" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Senha:</label>
+                    <input type="password" id="loginPassword" name="loginPassword" required>
+                </div>
+                <button type="submit" class="btn">Entrar</button>
+                <button type="button" class="link-btn" onclick="showRegisterSection()">Não tenho cadastro. Criar conta.</button>
+            </form>
+            <div id="loginError" class="message error-message"></div>
+        </div>
+        
+        <!-- Register Section -->
+        <div id="registerSection" class="auth-section" style="display: none;">
+            <h2>Cadastrar Nova Conta</h2>
+            <form id="registerForm" class="auth-form">
+                <div class="form-group">
+                    <label for="registerName">Nome Completo:</label>
+                    <input type="text" id="registerName" name="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerRE">RE (Matrícula):</label>
+                    <input type="text" id="registerRE" name="registerRE" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Senha:</label>
+                    <input type="password" id="registerPassword" name="registerPassword" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword">Confirmar Senha:</label>
+                    <input type="password" id="registerConfirmPassword" name="registerConfirmPassword" required>
+                </div>
+                <button type="submit" class="btn">Cadastrar</button>
+                <button type="button" class="link-btn" onclick="showLoginSection()">Já tenho conta. Fazer login.</button>
+            </form>
+            <div id="registerError" class="message error-message"></div>
+            <div id="registerSuccess" class="message success-message"></div>
+        </div>
+        
+        <!-- Main Content (Hidden until login) -->
+        <div id="mainContent" style="display: none;">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('formTab')">Nova Movimentação</button>
+                <button class="tab" onclick="showTab('listTab')">Meu Histórico</button>
+                <button class="tab" onclick="showTab('adminTab')" id="adminTabBtn" style="display: none;">Painel Admin</button>
+            </div>
+            
+            <!-- Form Tab -->
+            <div id="formTab" class="tab-content active">
+                <h2 class="section-title">Nova Movimentação de Materiais</h2>
+                <div class="form-section">
+                    <form id="materialForm">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="nomeInstalador">Nome do Instalador:</label>
+                                <input type="text" id="nomeInstalador" name="nomeInstalador" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dataMovimentacao">Data da Movimentação:</label>
+                                <input type="date" id="dataMovimentacao" name="dataMovimentacao" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="projeto">Projeto:</label>
+                                <select id="projeto" name="projeto" required>
+                                    <option value="">Selecione o projeto</option>
+                                    <option value="Empresarial">Empresarial</option>
+                                    <option value="Node B">Node B</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="material">Material:</label>
+                                <select id="material" name="material" required>
+                                    <option value="">Selecione o material</option>
+                                    <option value="Cabo UTP">Cabo UTP</option>
+                                    <option value="Switch">Switch</option>
+                                    <option value="Roteador">Roteador</option>
+                                    <option value="Patch Panel">Patch Panel</option>
+                                    <option value="Conector RJ45">Conector RJ45</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="quantidade">Quantidade:</label>
+                                <input type="number" id="quantidade" name="quantidade" min="1" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="localInstalacao">Local de Instalação:</label>
+                                <input type="text" id="localInstalacao" name="localInstalacao" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="observacoes">Observações:</label>
+                            <textarea id="observacoes" name="observacoes"></textarea>
+                        </div>
+                        <button type="submit" class="btn">Enviar Movimentação</button>
+                    </form>
+                    <div id="formSuccess" class="message success-message">
+                        Movimentação registrada com sucesso!
                     </div>
-
-                    <h4>Materiais para Lançamento Rede Externa / Interna</h4>
-                    <table>
+                </div>
+            </div>
+            
+            <!-- List Tab (Instalador) -->
+            <div id="listTab" class="tab-content">
+                <h2 class="section-title">Minhas Movimentações</h2>
+                <div class="table-section">
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <label for="filterData">Filtrar por Data:</label>
+                            <input type="date" id="filterData">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filterProjeto">Filtrar por Projeto:</label>
+                            <select id="filterProjeto">
+                                <option value="">Todos</option>
+                                <option value="Empresarial">Empresarial</option>
+                                <option value="Node B">Node B</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-secondary" onclick="applyFilters()">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="exportToCSV()">Exportar para CSV</button>
+                    <table id="movimentacoesTable">
                         <thead>
                             <tr>
-                                <th>Item/Código</th>
-                                <th>Descrição do Material</th>
-                                <th>Qtd Pedido</th>
-                                <th>Qtd Consumo</th>
+                                <th>Data</th>
+                                <th>Projeto</th>
+                                <th>Material</th>
+                                <th>Quantidade</th>
+                                <th>Local</th>
+                                <th>Observações</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td>00004830</td>
-                                <td>CORDOALHA DIELETRICA 11KN 1/4 6,4MM</td>
-                                <td><input type="number" id="qtd_p1" min="0" value="0"></td>
-                                <td><input type="number" id="qtd_c1" min="0" value="0"></td>
-                            </tr>
-                            <tr>
-                                <td>00000019</td>
-                                <td>BAP-ABRAÇADEIRA AJUSTÁVEL BAP- 3</td>
-                                <td><input type="number" id="qtd_p2" min="0" value="0"></td>
-                                <td><input type="number" id="qtd_c2" min="0" value="0"></td>
-                            </tr>
-                            <tr>
-                                <td>CABO 12FO</td>
-                                <td>CAB FBR OPTC CFOA-SM-DD-S-12</td>
-                                <td><input type="number" id="qtd_p3" min="0" value="0"></td>
-                                <td><input type="number" id="qtd_c3" min="0" value="0"></td>
-                            </tr>
+                        <tbody id="movimentacoesTableBody">
+                            <!-- Dados serão inseridos aqui -->
                         </tbody>
                     </table>
-
-                    <button type="submit" class="btn">Enviar Planilha Diária</button>
-                </form>
+                </div>
             </div>
-
-            <!-- LADO DIREITO: RECEBIMENTO ADMINISTRATIVO -->
-            <div class="side right-side">
-                <h3>Planilhas Recebidas (Monitoramento)</h3>
-                <div id="lista-recebidos">
-                    <p id="mensagem-vazia" style="color: #666; font-style: italic;">Nenhuma planilha recebida até o momento.</p>
+            
+            <!-- Admin Tab -->
+            <div id="adminTab" class="tab-content">
+                <h2 class="section-title">Painel Admin - Todas as Movimentações</h2>
+                <div class="table-section">
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <label for="adminFilterData">Filtrar por Data:</label>
+                            <input type="date" id="adminFilterData">
+                        </div>
+                        <div class="filter-group">
+                            <label for="adminFilterInstalador">Filtrar por Instalador:</label>
+                            <input type="text" id="adminFilterInstalador" placeholder="Nome do instalador">
+                        </div>
+                        <div class="filter-group">
+                            <label for="adminFilterProjeto">Filtrar por Projeto:</label>
+                            <select id="adminFilterProjeto">
+                                <option value="">Todos</option>
+                                <option value="Empresarial">Empresarial</option>
+                                <option value="Node B">Node B</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button class="btn btn-secondary" onclick="applyAdminFilters()">Aplicar Filtros</button>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="exportAdminToCSV()">Exportar para CSV</button>
+                    <table id="adminMovimentacoesTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Instalador</th>
+                                <th>Projeto</th>
+                                <th>Material</th>
+                                <th>Quantidade</th>
+                                <th>Local</th>
+                                <th>Observações</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminMovimentacoesTableBody">
+                            <!-- Dados serão inseridos aqui -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- SCRIPT DE LOGICA E COMPORTAMENTO -->
+    </main>
+    
+    <!-- Firebase Configuration -->
     <script>
-        // Banco de dados simulado contendo um usuário padrão para testes rápidos
-        let dbUsuarios = {
-            "123": { senha: "123", nome: "Admin Padrão", cargo: "Administração" }
+        // Configuração do Firebase (substitua pelos seus dados)
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJETO",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
         };
-
-        // Funções para controle do Modal de Cadastro
-        function abrirJanelaCadastro() {
-            document.getElementById('modal-cadastro').classList.remove('hidden');
+        
+        // Inicialize o Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // Dados de usuários (simulados no localStorage)
+        let users = JSON.parse(localStorage.getItem('users')) || [
+            { re: 'admin', password: 'admin123', name: 'Admin Procisa', role: 'admin' }
+        ];
+        
+        // Variável global para armazenar o usuário logado
+        let currentUser = null;
+        
+        // Funções para alternar entre login e cadastro
+        function showRegisterSection() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
         }
-
+        
+        function showLoginSection() {
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('registerError').style.display = 'none';
+            document.getElementById('registerSuccess').style.display = 'none';
+        }
+        
+        // Cadastro de novo usuário
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const re = document.getElementById('registerRE').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validações
+            if (password !== confirmPassword) {
+                document.getElementById('registerError').textContent = 'As senhas não coincidem!';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+            
+            if (users.some(user => user.re === re)) {
+                document.getElementById('registerError').textContent = 'Esta matrícula (RE) já está cadastrada!';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+            
+            // Adicionar novo usuário
+            users.push({
+                re: re,
+                password: password,
+                name: name,
+                role: 'instalador' // Por padrão, novos usuários são instaladores
+            });
+            
+            // Salvar no localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Mostrar mensagem de sucesso
+            document.getElementById('registerSuccess').textContent = 'Cadastro realizado com sucesso! Faça login.';
+            document.getElementById('registerSuccess').style.display = 'block';
+            document.getElementById('registerForm').reset();
+            
+            // Voltar para o login após 2 segundos
+            setTimeout(() => {
+                showLoginSection();
+            }, 2000);
+        });
+        
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const re = document.getElementById('loginRE').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Buscar usuário pelo RE
+            const user = users.find(u => u.re === re && u.password === password);
+            if (user) {
+                currentUser = user;
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('registerSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('userName').textContent = user.name;
+                document.getElementById('loginError').style.display = 'none';
+                
+                // Mostrar aba Admin se o usuário for admin
+                if (user.role === 'admin') {
+                    document.getElementById('adminTabBtn').style.display = 'block';
+                }
+                
+                // Carregar dados
+                loadUserData();
+                if (user.role === 'admin') {
+                    loadAdminData();
+                }
+            } else {
+                document.getElementById('loginError').textContent = 'RE ou senha incorretos!';
+                document.getElementById('loginError').style.display = 'block';
+            }
+        });
+        
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('mainContent').style.display = 'none';
+            document.getElementById('adminTabBtn').style.display = 'none';
+            document.getElementById('loginForm').reset();
+            document.getElementById('loginError').style.display = 'none';
+        });
+        
+        // Tabs
+        function showTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+        
+        // Formulário de Movimentação
+        document.getElementById('materialForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = {
+                data: document.getElementById('dataMovimentacao').value,
+                instalador: currentUser.name,
+                instaladorRE: currentUser.re,
+                projeto: document.getElementById('projeto').value,
+                material: document.getElementById('material').value,
+                quantidade: document.getElementById('quantidade').value,
+                local: document.getElementById('localInstalacao').value,
+                observacoes: document.getElementById('observacoes').value,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            
+            // Simulação de salvamento (para teste sem Firebase)
+            let movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            movimentacoes.push(formData);
+            localStorage.setItem('movimentacoes', JSON.stringify(movimentacoes));
+            
+            loadUserData();
+            if (currentUser.role === 'admin') {
+                loadAdminData();
+            }
+            showSuccessMessage();
+        });
+        
+        function showSuccessMessage() {
+            const successMessage = document.getElementById('formSuccess');
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+                document.getElementById('materialForm').reset();
+            }, 3000);
+        }
+        
+        // Carregar dados do usuário (instalador)
+        function loadUserData() {
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            const userMovimentacoes = movimentacoes.filter(mov => mov.instaladorRE === currentUser.re);
+            
+            const tableBody = document.getElementById('movimentacoesTableBody');
+            tableBody.innerHTML = '';
+            
+            userMovimentacoes.forEach(mov => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.projeto}</td>
+                    <td>${mov.material}</td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.local}</td>
+                    <td>${mov.observacoes}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Carregar dados para o Admin
+        function loadAdminData() {
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            
+            const tableBody = document.getElementById('adminMovimentacoesTableBody');
+            tableBody.innerHTML = '';
+            
+            movimentacoes.forEach((mov, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.instalador} (RE: ${mov.instaladorRE})</td>
+                    <td>${mov.projeto}</td>
+                    <td>${mov.material}</td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.local}</td>
+                    <td>${mov.observacoes}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteMovimentacao(${index})">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Excluir movimentação (Admin)
+        function deleteMovimentacao(index) {
+            if (!confirm('Tem certeza que deseja excluir esta movimentação?')) {
+                return;
+            }
+            
+            let movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            movimentacoes.splice(index, 1);
+            localStorage.setItem('movimentacoes', JSON.stringify(movimentacoes));
+            
+            loadAdminData();
+            loadUserData();
+        }
+        
+        // Filtros para o Instalador
+        function applyFilters() {
+            const filterData = document.getElementById('filterData').value;
+            const filterProjeto = document.getElementById('filterProjeto').value;
+            
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            let filteredMovimentacoes = movimentacoes.filter(mov => mov.instaladorRE === currentUser.re);
+            
+            if (filterData) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.data === filterData);
+            }
+            
+            if (filterProjeto) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.projeto === filterProjeto);
+            }
+            
+            const tableBody = document.getElementById('movimentacoesTableBody');
+            tableBody.innerHTML = '';
+            
+            filteredMovimentacoes.forEach(mov => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.projeto}</td>
+                    <td>${mov.material}</td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.local}</td>
+                    <td>${mov.observacoes}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Filtros para o Admin
+        function applyAdminFilters() {
+            const filterData = document.getElementById('adminFilterData').value;
+            const filterInstalador = document.getElementById('adminFilterInstalador').value.toLowerCase();
+            const filterProjeto = document.getElementById('adminFilterProjeto').value;
+            
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            let filteredMovimentacoes = [...movimentacoes];
+            
+            if (filterData) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.data === filterData);
+            }
+            
+            if (filterInstalador) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => 
+                    mov.instalador.toLowerCase().includes(filterInstalador) ||
+                    mov.instaladorRE.includes(filterInstalador)
+                );
+            }
+            
+            if (filterProjeto) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.projeto === filterProjeto);
+            }
+            
+            const tableBody = document.getElementById('adminMovimentacoesTableBody');
+            tableBody.innerHTML = '';
+            
+            filteredMovimentacoes.forEach((mov, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${mov.data}</td>
+                    <td>${mov.instalador} (RE: ${mov.instaladorRE})</td>
+                    <td>${mov.projeto}</td>
+                    <td>${mov.material}</td>
+                    <td>${mov.quantidade}</td>
+                    <td>${mov.local}</td>
+                    <td>${mov.observacoes}</td>
+                    <td>
+                        <button class="btn btn-danger" onclick="deleteMovimentacao(${movimentacoes.indexOf(mov)})">Excluir</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+        
+        // Exportar para CSV (Instalador)
+        function exportToCSV() {
+            const filterData = document.getElementById('filterData').value;
+            const filterProjeto = document.getElementById('filterProjeto').value;
+            
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            let filteredMovimentacoes = movimentacoes.filter(mov => mov.instaladorRE === currentUser.re);
+            
+            if (filterData) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.data === filterData);
+            }
+            
+            if (filterProjeto) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.projeto === filterProjeto);
+            }
+            
+            if (filteredMovimentacoes.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+            
+            let csv = 'Data,Projeto,Material,Quantidade,Local,Observações\n';
+            filteredMovimentacoes.forEach(mov => {
+                csv += `"${mov.data}","${mov.projeto}","${mov.material}","${mov.quantidade}","${mov.local}","${mov.observacoes}"\n`;
+            });
+            
+            downloadCSV(csv, 'minhas_movimentacoes.csv');
+        }
+        
+        // Exportar para CSV (Admin)
+        function exportAdminToCSV() {
+            const filterData = document.getElementById('adminFilterData').value;
+            const filterInstalador = document.getElementById('adminFilterInstalador').value.toLowerCase();
+            const filterProjeto = document.getElementById('adminFilterProjeto').value;
+            
+            const movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
+            let filteredMovimentacoes = [...movimentacoes];
+            
+            if (filterData) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.data === filterData);
+            }
+            
+            if (filterInstalador) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => 
+                    mov.instalador.toLowerCase().includes(filterInstalador) ||
+                    mov.instaladorRE.includes(filterInstalador)
+                );
+            }
+            
+            if (filterProjeto) {
+                filteredMovimentacoes = filteredMovimentacoes.filter(mov => mov.projeto === filterProjeto);
+            }
+            
+            if (filteredMovimentacoes.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+            
+            let csv = 'Data,Instalador,RE,Projeto,Material,Quantidade,Local,Observações\n';
+            filteredMovimentacoes.forEach(mov => {
+                csv += `"${mov.data}","${mov.instalador}","${mov.instaladorRE}","${mov.projeto}","${mov.material}","${mov.quantidade}","${mov.local}","${mov.observacoes}"\n`;
+            });
+            
+            downloadCSV(csv, 'todas_movimentacoes.csv');
+        }
+        
+        function downloadCSV(csv, filename) {
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
