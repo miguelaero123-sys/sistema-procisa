@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Procisa - Sistema Integrado de Movimentação</title>
+    <style>
+        /* Configurações Gerais de Design */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f0f2f5; color: #333; }
+        header { background-color: #004691; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-weight: bold; font-size: 24px; letter-spacing: 1px; }
+        .hidden { display: none !important; }
+        
+        /* Telas de Login e Cadastro */
+        .login-container { display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #004691; }
+        .login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); width: 100%; max-width: 400px; text-align: center; }
+        .login-card h2 { margin-bottom: 20px; color: #004691; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        /* Botões Estilizados */
+        .btn { width: 100%; padding: 12px; background-color: #ff6b00; border: none; color: white; font-weight: bold; border-radius: 4px; cursor: pointer; font-size: 16px; margin-bottom: 10px; }
+        .btn:hover { background-color: #e05e00; }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+
+        /* Janela Suspensa (Modal) para Cadastro */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+
+        /* Painel Interno Duplo (Dois Lados) */
+        .dashboard { display: flex; height: calc(100vh - 62px); }
+        .side { flex: 1; padding: 20px; overflow-y: auto; }
+        .left-side { border-right: 3px solid #004691; background-color: #ffffff; }
+        .right-side { background-color: #f8f9fa; }
+        h3 { margin-bottom: 15px; color: #004691; border-bottom: 2px solid #ff6b00; padding-bottom: 5px; }
+
+        /* Estrutura de Formulários e Tabelas de Materiais */
+        .form-header { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; background: #f9f9f9; padding: 15px; border-radius: 5px; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #004691; color: white; }
+        input[type="number"], input[type="text"] { width: 100%; padding: 4px; border: 1px solid #ccc; border-radius: 3px; }
+        
+        /* Cards Informativos de Planilhas Recebidas */
+        .planilha-card { background: white; border: 1px solid #ddd; border-left: 5px solid #ff6b00; padding: 15px; margin-bottom: 15px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .planilha-card p { margin-bottom: 5px; font-size: 14px; }
+        .badge { background: #004691; color: white; padding: 2px 6px; border-radius: 3px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <!-- TELA 1: LOGIN E ACESSO -->
+    <div id="tela-login" class="login-container">
+        <div class="login-card">
+            <div class="logo" style="color: #004691; margin-bottom: 10px;">PROCISA</div>
+            <h2>Acesso do Colaborador</h2>
+            <form id="form-login" onsubmit="executarLogin(event)">
+                <div class="input-group">
+                    <label for="re">RE (Registro do Empregado)</label>
+                    <input type="text" id="re" required placeholder="Digite seu RE">
+                </div>
+                <div class="input-group">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" required placeholder="Digite sua senha">
+                </div>
+                <button type="submit" class="btn">Entrar no Sistema</button>
+                <button type="button" class="btn btn-secondary" onclick="abrirJanelaCadastro()">Cadastrar Novo Usuário</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TELA 2: MODAL SUSPENSO PARA CADASTRO DE USUÁRIO -->
+    <div id="modal-cadastro" class="modal hidden">
+        <div class="login-card" style="max-width: 450px;">
+            <h2>Novo Colaborador</h2>
+            <form id="form-cadastro" onsubmit="gravarNovoUsuario(event)">
+                <div class="input-group">
+                    <label for="cad-nome">Nome Completo</label>
+                    <input type="text" id="cad-nome" required placeholder="Ex: Carlos Oliveira">
+                </div>
+                <div class="input-group">
+                    <label for="cad-re">RE (Identificação)</label>
+                    <input type="text" id="cad-re" required placeholder="Ex: 56789">
+                </div>
+                <div class="input-group">
+                    <label for="cad-senha">Senha de Acesso</label>
+                    <input type="password" id="cad-senha" required placeholder="Crie uma senha segura">
+                </div>
+                <div class="input-group">
+                    <label for="cad-cargo">Função / Setor</label>
+                    <select id="cad-cargo" required>
+                        <option value="Instalador">Instalador (Campo)</option>
+                        <option value="Administração">Administração / Logística</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn">Salvar Cadastro</button>
+                <button type="button" class="btn btn-secondary" onclick="fecharJanelaCadastro()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- TELA 3: PAINEL INTERNO DUPLO DO SISTEMA -->
+    <div id="tela-sistema" class="hidden">
+        <header>
+            <div class="logo">PROCISA - Gestão de Materiais</div>
+            <div>
+                <span id="usuario-logado" style="margin-right: 15px; font-weight: bold;"></span>
+                <button onclick="executarLogout()" style="padding: 5px 10px; background: #ff6b00; border: none; color: white; cursor: pointer; border-radius: 3px;">Sair</button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <!-- LADO ESQUERDO: PREENCHIMENTO DO INSTALADOR -->
+            <div class="side left-side">
+                <h3>Formulário de Movimentação (Preenchimento)</h3>
+                <form id="form-planilha" onsubmit="processarEnvioPlanilha(event)">
+                    <div class="form-header">
+                        <div class="input-group"><label>Ordem de Serviço</label><input type="text" id="os" required></div>
+                        <div class="input-group"><label>Depósito</label><input type="text" id="deposito" required></div>
+                    </div>
+
+                    <h4>Materiais para Lançamento Rede Externa / Interna</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item/Código</th>
+                                <th>Descrição do Material</th>
+                                <th>Qtd Pedido</th>
+                                <th>Qtd Consumo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>00004830</td>
+                                <td>CORDOALHA DIELETRICA 11KN 1/4 6,4MM</td>
+                                <td><input type="number" id="qtd_p1" min="0" value="0"></td>
+                                <td><input type="number" id="qtd_c1" min="0" value="0"></td>
+                            </tr>
+                            <tr>
+                                <td>00000019</td>
+                                <td>BAP-ABRAÇADEIRA AJUSTÁVEL BAP- 3</td>
+                                <td><input type="number" id="qtd_p2" min="0" value="0"></td>
+                                <td><input type="number" id="qtd_c2" min="0" value="0"></td>
+                            </tr>
+                            <tr>
+                                <td>CABO 12FO</td>
+                                <td>CAB FBR OPTC CFOA-SM-DD-S-12</td>
+                                <td><input type="number" id="qtd_p3" min="0" value="0"></td>
+                                <td><input type="number" id="qtd_c3" min="0" value="0"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <button type="submit" class="btn">Enviar Planilha Diária</button>
+                </form>
+            </div>
+
+            <!-- LADO DIREITO: RECEBIMENTO ADMINISTRATIVO -->
+            <div class="side right-side">
+                <h3>Planilhas Recebidas (Monitoramento)</h3>
+                <div id="lista-recebidos">
+                    <p id="mensagem-vazia" style="color: #666; font-style: italic;">Nenhuma planilha recebida até o momento.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LOGICA E COMPORTAMENTO -->
+    <script>
+        // Banco de dados simulado contendo um usuário padrão para testes rápidos
+        let dbUsuarios = {
+            "123": { senha: "123", nome: "Admin Padrão", cargo: "Administração" }
+        };
+
+        // Funções para controle do Modal de Cadastro
+        function abrirJanelaCadastro() {
+            document.getElementById('modal-cadastro').classList.remove('hidden');
+        }
+
