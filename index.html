@@ -78,7 +78,7 @@
             font-size: 24px;
         }
         
-        /* Login and Register Sections */
+        /* Auth Sections */
         .auth-section {
             max-width: 400px;
             margin: 50px auto;
@@ -120,6 +120,17 @@
             font-size: 16px;
         }
         
+        /* Input apenas números */
+        input[type="text"][only-numbers] {
+            -moz-appearance: textfield;
+        }
+        
+        input[type="text"][only-numbers]::-webkit-outer-spin-button,
+        input[type="text"][only-numbers]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        
         textarea {
             height: 100px;
             resize: vertical;
@@ -155,6 +166,14 @@
         
         .btn-danger:hover {
             background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
         }
         
         .link-btn {
@@ -239,6 +258,7 @@
             display: flex;
             gap: 10px;
             margin-bottom: 20px;
+            flex-wrap: wrap;
         }
         
         .tab {
@@ -276,6 +296,80 @@
             min-width: 200px;
         }
         
+        /* Materials Table */
+        .materials-table {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        .materials-table th,
+        .materials-table td {
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+        
+        .materials-table th {
+            background-color: #f8f9fa;
+        }
+        
+        .materials-table input,
+        .materials-table select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        .add-row-btn {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .add-row-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        .remove-row-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .remove-row-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Download Section */
+        .download-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 10px;
+        }
+        
+        .download-btn:hover {
+            background-color: #2980b9;
+        }
+        
         /* Responsive */
         @media (max-width: 768px) {
             .header-content {
@@ -290,12 +384,16 @@
             .filter-section {
                 flex-direction: column;
             }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+            }
         }
     </style>
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 </head>
 <body>
     <header>
@@ -314,8 +412,8 @@
             <h2>Login</h2>
             <form id="loginForm" class="auth-form">
                 <div class="form-group">
-                    <label for="loginRE">RE (Matrícula):</label>
-                    <input type="text" id="loginRE" name="loginRE" required>
+                    <label for="loginRE">RE (apenas números):</label>
+                    <input type="text" id="loginRE" name="loginRE" only-numbers inputmode="numeric" pattern="[0-9]*" required>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Senha:</label>
@@ -336,8 +434,8 @@
                     <input type="text" id="registerName" name="registerName" required>
                 </div>
                 <div class="form-group">
-                    <label for="registerRE">RE (Matrícula):</label>
-                    <input type="text" id="registerRE" name="registerRE" required>
+                    <label for="registerRE">RE (apenas números):</label>
+                    <input type="text" id="registerRE" name="registerRE" only-numbers inputmode="numeric" pattern="[0-9]*" required>
                 </div>
                 <div class="form-group">
                     <label for="registerPassword">Senha:</label>
@@ -359,12 +457,13 @@
             <div class="tabs">
                 <button class="tab active" onclick="showTab('formTab')">Nova Movimentação</button>
                 <button class="tab" onclick="showTab('listTab')">Meu Histórico</button>
+                <button class="tab" onclick="showTab('downloadTab')">Download Planilha</button>
                 <button class="tab" onclick="showTab('adminTab')" id="adminTabBtn" style="display: none;">Painel Admin</button>
             </div>
             
-            <!-- Form Tab -->
+            <!-- Form Tab (Lançamento em Lote) -->
             <div id="formTab" class="tab-content active">
-                <h2 class="section-title">Nova Movimentação de Materiais</h2>
+                <h2 class="section-title">Lançamento de Materiais em Lote</h2>
                 <div class="form-section">
                     <form id="materialForm">
                         <div class="form-grid">
@@ -386,30 +485,55 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="material">Material:</label>
-                                <select id="material" name="material" required>
-                                    <option value="">Selecione o material</option>
-                                    <option value="Cabo UTP">Cabo UTP</option>
-                                    <option value="Switch">Switch</option>
-                                    <option value="Roteador">Roteador</option>
-                                    <option value="Patch Panel">Patch Panel</option>
-                                    <option value="Conector RJ45">Conector RJ45</option>
-                                    <option value="Outro">Outro</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="quantidade">Quantidade:</label>
-                                <input type="number" id="quantidade" name="quantidade" min="1" required>
-                            </div>
-                            <div class="form-group">
                                 <label for="localInstalacao">Local de Instalação:</label>
                                 <input type="text" id="localInstalacao" name="localInstalacao" required>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="observacoes">Observações:</label>
-                            <textarea id="observacoes" name="observacoes"></textarea>
+                        
+                        <h3>Materiais Utilizados</h3>
+                        <div id="materialsTableContainer">
+                            <table class="materials-table">
+                                <thead>
+                                    <tr>
+                                        <th>Material</th>
+                                        <th>Quantidade</th>
+                                        <th>Observações</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="materialsTableBody">
+                                    <tr>
+                                        <td>
+                                            <select name="material[]" required>
+                                                <option value="">Selecione</option>
+                                                <option value="Cabo UTP">Cabo UTP</option>
+                                                <option value="Switch">Switch</option>
+                                                <option value="Roteador">Roteador</option>
+                                                <option value="Patch Panel">Patch Panel</option>
+                                                <option value="Conector RJ45">Conector RJ45</option>
+                                                <option value="Outro">Outro</option>
+                                            </select>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="quantidade[]" min="1" required>
+                                        </td>
+                                        <td>
+                                            <input type="text" name="observacoesMaterial[]">
+                                        </td>
+                                        <td>
+                                            <button type="button" class="remove-row-btn" onclick="removeMaterialRow(this)">Remover</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" class="add-row-btn" onclick="addMaterialRow()">+ Adicionar Material</button>
                         </div>
+                        
+                        <div class="form-group">
+                            <label for="observacoesGeral">Observações Gerais:</label>
+                            <textarea id="observacoesGeral" name="observacoesGeral"></textarea>
+                        </div>
+                        
                         <button type="submit" class="btn">Enviar Movimentação</button>
                     </form>
                     <div id="formSuccess" class="message success-message">
@@ -446,9 +570,8 @@
                             <tr>
                                 <th>Data</th>
                                 <th>Projeto</th>
-                                <th>Material</th>
-                                <th>Quantidade</th>
                                 <th>Local</th>
+                                <th>Materiais</th>
                                 <th>Observações</th>
                             </tr>
                         </thead>
@@ -456,6 +579,22 @@
                             <!-- Dados serão inseridos aqui -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+            
+            <!-- Download Tab -->
+            <div id="downloadTab" class="tab-content">
+                <h2 class="section-title">Download da Planilha Original</h2>
+                <div class="download-section">
+                    <p>Baixe a planilha original para preencher offline ou como referência:</p>
+                    <a href="https://raw.githubusercontent.com/seu-repositorio/portal-procisa/main/FORMUL%C3%81RIO%20PARA%20MOVIMENTA%C3%87%C3%95ES%20DE%20MATERIAIS%20%E2%80%93%20PROJETO%20EMPRESARIAL%20%26%20NODE%20B_v1.xlsx" 
+                       class="download-btn" 
+                       download="FORMULÁRIO PARA MOVIMENTAÇÕES DE MATERIAIS – PROJETO EMPRESARIAL & NODE B_v1.xlsx">
+                        Baixar Planilha Original
+                    </a>
+                    <div id="downloadMessage" class="message success-message" style="display: none;">
+                        Planilha baixada com sucesso!
+                    </div>
                 </div>
             </div>
             
@@ -470,7 +609,7 @@
                         </div>
                         <div class="filter-group">
                             <label for="adminFilterInstalador">Filtrar por Instalador:</label>
-                            <input type="text" id="adminFilterInstalador" placeholder="Nome do instalador">
+                            <input type="text" id="adminFilterInstalador" placeholder="Nome ou RE">
                         </div>
                         <div class="filter-group">
                             <label for="adminFilterProjeto">Filtrar por Projeto:</label>
@@ -490,11 +629,10 @@
                         <thead>
                             <tr>
                                 <th>Data</th>
-                                <th>Instalador</th>
+                                <th>Instalador (RE)</th>
                                 <th>Projeto</th>
-                                <th>Material</th>
-                                <th>Quantidade</th>
                                 <th>Local</th>
+                                <th>Materiais</th>
                                 <th>Observações</th>
                                 <th>Ações</th>
                             </tr>
@@ -508,26 +646,10 @@
         </div>
     </main>
     
-    <!-- Firebase Configuration -->
     <script>
-        // Configuração do Firebase (substitua pelos seus dados)
-        const firebaseConfig = {
-            apiKey: "SUA_API_KEY",
-            authDomain: "SEU_PROJETO.firebaseapp.com",
-            projectId: "SEU_PROJETO",
-            storageBucket: "SEU_PROJETO.appspot.com",
-            messagingSenderId: "SEU_SENDER_ID",
-            appId: "SEU_APP_ID"
-        };
-        
-        // Inicialize o Firebase
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        
         // Dados de usuários (simulados no localStorage)
         let users = JSON.parse(localStorage.getItem('users')) || [
-            { re: 'admin', password: 'admin123', name: 'Admin Procisa', role: 'admin' }
+            { re: '12345', password: 'admin123', name: 'Admin Procisa', role: 'admin' }
         ];
         
         // Variável global para armazenar o usuário logado
@@ -557,6 +679,12 @@
             const confirmPassword = document.getElementById('registerConfirmPassword').value;
             
             // Validações
+            if (!/^[0-9]+$/.test(re)) {
+                document.getElementById('registerError').textContent = 'O RE deve conter apenas números!';
+                document.getElementById('registerError').style.display = 'block';
+                return;
+            }
+            
             if (password !== confirmPassword) {
                 document.getElementById('registerError').textContent = 'As senhas não coincidem!';
                 document.getElementById('registerError').style.display = 'block';
@@ -633,6 +761,45 @@
             document.getElementById('loginError').style.display = 'none';
         });
         
+        // Função para adicionar linha de material
+        function addMaterialRow() {
+            const tbody = document.getElementById('materialsTableBody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td>
+                    <select name="material[]" required>
+                        <option value="">Selecione</option>
+                        <option value="Cabo UTP">Cabo UTP</option>
+                        <option value="Switch">Switch</option>
+                        <option value="Roteador">Roteador</option>
+                        <option value="Patch Panel">Patch Panel</option>
+                        <option value="Conector RJ45">Conector RJ45</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="quantidade[]" min="1" required>
+                </td>
+                <td>
+                    <input type="text" name="observacoesMaterial[]">
+                </td>
+                <td>
+                    <button type="button" class="remove-row-btn" onclick="removeMaterialRow(this)">Remover</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+        
+        // Função para remover linha de material
+        function removeMaterialRow(button) {
+            const row = button.closest('tr');
+            if (document.querySelectorAll('#materialsTableBody tr').length > 1) {
+                row.remove();
+            } else {
+                alert('Deve haver pelo menos uma linha de material!');
+            }
+        }
+        
         // Tabs
         function showTab(tabName) {
             document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
@@ -642,31 +809,46 @@
             document.getElementById(tabName).classList.add('active');
         }
         
-        // Formulário de Movimentação
+        // Formulário de Movimentação (Lote)
         document.getElementById('materialForm').addEventListener('submit', function(e) {
             e.preventDefault();
             
             const formData = {
                 data: document.getElementById('dataMovimentacao').value,
-                instalador: currentUser.name,
+                instalador: document.getElementById('nomeInstalador').value,
                 instaladorRE: currentUser.re,
                 projeto: document.getElementById('projeto').value,
-                material: document.getElementById('material').value,
-                quantidade: document.getElementById('quantidade').value,
                 local: document.getElementById('localInstalacao').value,
-                observacoes: document.getElementById('observacoes').value,
-                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                observacoesGeral: document.getElementById('observacoesGeral').value,
+                materiais: [],
+                timestamp: new Date().toISOString()
             };
             
-            // Simulação de salvamento (para teste sem Firebase)
+            // Coletar dados dos materiais
+            const materialSelects = document.querySelectorAll('select[name="material[]"]');
+            const quantidadeInputs = document.querySelectorAll('input[name="quantidade[]"]');
+            const observacoesInputs = document.querySelectorAll('input[name="observacoesMaterial[]"]');
+            
+            for (let i = 0; i < materialSelects.length; i++) {
+                formData.materiais.push({
+                    material: materialSelects[i].value,
+                    quantidade: quantidadeInputs[i].value,
+                    observacoes: observacoesInputs[i].value
+                });
+            }
+            
+            // Salvar no localStorage
             let movimentacoes = JSON.parse(localStorage.getItem('movimentacoes')) || [];
             movimentacoes.push(formData);
             localStorage.setItem('movimentacoes', JSON.stringify(movimentacoes));
             
+            // Atualizar tabelas
             loadUserData();
             if (currentUser.role === 'admin') {
                 loadAdminData();
             }
+            
+            // Mostrar mensagem de sucesso
             showSuccessMessage();
         });
         
@@ -676,6 +858,32 @@
             setTimeout(() => {
                 successMessage.style.display = 'none';
                 document.getElementById('materialForm').reset();
+                // Resetar tabela de materiais
+                const tbody = document.getElementById('materialsTableBody');
+                tbody.innerHTML = `
+                    <tr>
+                        <td>
+                            <select name="material[]" required>
+                                <option value="">Selecione</option>
+                                <option value="Cabo UTP">Cabo UTP</option>
+                                <option value="Switch">Switch</option>
+                                <option value="Roteador">Roteador</option>
+                                <option value="Patch Panel">Patch Panel</option>
+                                <option value="Conector RJ45">Conector RJ45</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" name="quantidade[]" min="1" required>
+                        </td>
+                        <td>
+                            <input type="text" name="observacoesMaterial[]">
+                        </td>
+                        <td>
+                            <button type="button" class="remove-row-btn" onclick="removeMaterialRow(this)">Remover</button>
+                        </td>
+                    </tr>
+                `;
             }, 3000);
         }
         
@@ -688,14 +896,14 @@
             tableBody.innerHTML = '';
             
             userMovimentacoes.forEach(mov => {
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join(', ');
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${mov.data}</td>
                     <td>${mov.projeto}</td>
-                    <td>${mov.material}</td>
-                    <td>${mov.quantidade}</td>
                     <td>${mov.local}</td>
-                    <td>${mov.observacoes}</td>
+                    <td>${materialsList}</td>
+                    <td>${mov.observacoesGeral}</td>
                 `;
                 tableBody.appendChild(row);
             });
@@ -709,15 +917,15 @@
             tableBody.innerHTML = '';
             
             movimentacoes.forEach((mov, index) => {
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join(', ');
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${mov.data}</td>
                     <td>${mov.instalador} (RE: ${mov.instaladorRE})</td>
                     <td>${mov.projeto}</td>
-                    <td>${mov.material}</td>
-                    <td>${mov.quantidade}</td>
                     <td>${mov.local}</td>
-                    <td>${mov.observacoes}</td>
+                    <td>${materialsList}</td>
+                    <td>${mov.observacoesGeral}</td>
                     <td>
                         <button class="btn btn-danger" onclick="deleteMovimentacao(${index})">Excluir</button>
                     </td>
@@ -760,14 +968,14 @@
             tableBody.innerHTML = '';
             
             filteredMovimentacoes.forEach(mov => {
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join(', ');
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${mov.data}</td>
                     <td>${mov.projeto}</td>
-                    <td>${mov.material}</td>
-                    <td>${mov.quantidade}</td>
                     <td>${mov.local}</td>
-                    <td>${mov.observacoes}</td>
+                    <td>${materialsList}</td>
+                    <td>${mov.observacoesGeral}</td>
                 `;
                 tableBody.appendChild(row);
             });
@@ -801,17 +1009,18 @@
             tableBody.innerHTML = '';
             
             filteredMovimentacoes.forEach((mov, index) => {
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join(', ');
+                const originalIndex = movimentacoes.indexOf(mov);
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${mov.data}</td>
                     <td>${mov.instalador} (RE: ${mov.instaladorRE})</td>
                     <td>${mov.projeto}</td>
-                    <td>${mov.material}</td>
-                    <td>${mov.quantidade}</td>
                     <td>${mov.local}</td>
-                    <td>${mov.observacoes}</td>
+                    <td>${materialsList}</td>
+                    <td>${mov.observacoesGeral}</td>
                     <td>
-                        <button class="btn btn-danger" onclick="deleteMovimentacao(${movimentacoes.indexOf(mov)})">Excluir</button>
+                        <button class="btn btn-danger" onclick="deleteMovimentacao(${originalIndex})">Excluir</button>
                     </td>
                 `;
                 tableBody.appendChild(row);
@@ -839,9 +1048,10 @@
                 return;
             }
             
-            let csv = 'Data,Projeto,Material,Quantidade,Local,Observações\n';
+            let csv = 'Data,Instalador,RE,Projeto,Local,Materiais,Observações\n';
             filteredMovimentacoes.forEach(mov => {
-                csv += `"${mov.data}","${mov.projeto}","${mov.material}","${mov.quantidade}","${mov.local}","${mov.observacoes}"\n`;
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join('; ');
+                csv += `"${mov.data}","${mov.instalador}","${mov.instaladorRE}","${mov.projeto}","${mov.local}","${materialsList}","${mov.observacoesGeral}"\n`;
             });
             
             downloadCSV(csv, 'minhas_movimentacoes.csv');
@@ -876,9 +1086,10 @@
                 return;
             }
             
-            let csv = 'Data,Instalador,RE,Projeto,Material,Quantidade,Local,Observações\n';
+            let csv = 'Data,Instalador,RE,Projeto,Local,Materiais,Observações\n';
             filteredMovimentacoes.forEach(mov => {
-                csv += `"${mov.data}","${mov.instalador}","${mov.instaladorRE}","${mov.projeto}","${mov.material}","${mov.quantidade}","${mov.local}","${mov.observacoes}"\n`;
+                const materialsList = mov.materiais.map(m => `${m.material} (${m.quantidade})`).join('; ');
+                csv += `"${mov.data}","${mov.instalador}","${mov.instaladorRE}","${mov.projeto}","${mov.local}","${materialsList}","${mov.observacoesGeral}"\n`;
             });
             
             downloadCSV(csv, 'todas_movimentacoes.csv');
